@@ -6,6 +6,7 @@ import android.os.IBinder
 import android.os.Process
 import androidx.annotation.Keep
 import com.signalguard.s24.daemon.IRadioControlService
+import com.signalguard.s24.platform.oem.OemDeviceHelper
 import org.lsposed.hiddenapibypass.HiddenApiBypass
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
@@ -424,6 +425,8 @@ class RadioControlImpl(
             "am start -n com.android.phone/.settings.RadioInfo"
         const val AOSP_SETTINGS_RADIO_INFO_START_CMD =
             "am start -n com.android.settings/.RadioInfo"
+        const val XIAOMI_TESTING_SETTINGS_CMD =
+            "am start -n com.android.settings/.TestingSettings"
 
         private const val INVALID_SUB_ID = -1
         private const val ALLOWED_NETWORK_TYPES_REASON_USER = 0
@@ -455,16 +458,21 @@ class RadioControlImpl(
         }
 
         internal fun resolveHiddenRadioMenuCommands(
-            manufacturer: String? = Build.MANUFACTURER
+            manufacturer: String? = Build.MANUFACTURER,
+            brand: String? = Build.BRAND
         ): HiddenRadioMenuCommands {
-            return if (manufacturer.equals("samsung", ignoreCase = true)) {
-                HiddenRadioMenuCommands(
+            return when {
+                OemDeviceHelper.isSamsung(manufacturer) -> HiddenRadioMenuCommands(
                     primaryCmd = SAMSUNG_BAND_MENU_START_CMD,
                     fallbackCmd = SAMSUNG_BAND_SECRET_CODE_CMD,
                     displayLabel = "Band Selection (*#2263#)"
                 )
-            } else {
-                HiddenRadioMenuCommands(
+                OemDeviceHelper.isXiaomiFamily(manufacturer, brand) -> HiddenRadioMenuCommands(
+                    primaryCmd = AOSP_RADIO_INFO_START_CMD,
+                    fallbackCmd = XIAOMI_TESTING_SETTINGS_CMD,
+                    displayLabel = "Testing Menu (*#*#4636#*#*)"
+                )
+                else -> HiddenRadioMenuCommands(
                     primaryCmd = AOSP_RADIO_INFO_START_CMD,
                     fallbackCmd = AOSP_SETTINGS_RADIO_INFO_START_CMD,
                     displayLabel = "RadioInfo menu"

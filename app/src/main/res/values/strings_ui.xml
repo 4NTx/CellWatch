@@ -74,6 +74,13 @@
     <string name="ui_perm_location_sub">Band, PCI, RSRP, SINR</string>
     <string name="ui_perm_location_action">Grant</string>
 
+    <!-- Xiaomi / HyperOS Card -->
+    <string name="ui_xiaomi_section_title">XIAOMI / HYPEROS</string>
+    <string name="ui_xiaomi_description">Enable Autostart and set Battery Saver to No restrictions so HyperOS/MIUI does not revoke Accessibility.</string>
+    <string name="ui_xiaomi_autostart_action">Autostart</string>
+    <string name="ui_xiaomi_battery_action">Battery Saver</string>
+    <string name="ui_xiaomi_other_perms_action">Other Permissions</string>
+
     <!-- Private DNS Card -->
     <string name="ui_dns_section_title">PRIVATE DNS</string>
     <string name="ui_dns_copy_cloudflare">Copy Cloudflare</string>

@@ -19,6 +19,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import androidx.annotation.Keep
 import com.signalguard.s24.domain.model.ActiveBackend
 import com.signalguard.s24.domain.model.RadioActionResult
+import com.signalguard.s24.platform.oem.OemDeviceHelper
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
@@ -33,9 +34,9 @@ import java.util.concurrent.atomic.AtomicReference
 import kotlin.coroutines.resume
 
 /**
- * Multi-OEM Quick Settings automation service for Android 10-16 (Samsung One UI, Pixel/AOSP,
- * and generic skins). Survives reboots and executes L1 (Mobile Data) and L3 (Airplane Mode)
- * toggles without root or PC access.
+ * Multi-OEM Quick Settings automation service for Android 10-16+ (Samsung One UI,
+ * Xiaomi HyperOS / MIUI, Pixel/AOSP, and generic skins). Survives reboots and executes
+ * L1 (Mobile Data) and L3 (Airplane Mode) toggles without root or PC access.
  *
  * Tile and confirmation matching supports English, Portuguese, Spanish, German, and French.
  */
@@ -427,8 +428,56 @@ class QuickSettingsAccessibilityService : AccessibilityService() {
         delay(QS_OPEN_WAIT_MS)
         findMatchingTileInWindows(normalizedLabels)?.let { return it }
 
-        // 2) Split Quick Panel support (e.g., One UI 7+: notifications on left, Quick Settings on right).
         val (width, height) = screenSize()
+
+        if (OemDeviceHelper.isXiaomiFamily()) {
+            // 2) Direct pull-down from top-right opens HyperOS / MIUI Control Center directly.
+            performSwipe(
+                startX = width * 0.85f,
+                startY = height * 0.02f,
+                endX = width * 0.85f,
+                endY = height * 0.55f,
+                durationMs = SWIPE_DURATION_MS
+            )
+            delay(QS_OPEN_WAIT_MS)
+            findMatchingTileInWindows(normalizedLabels)?.let { return it }
+
+            // 3) Vertical scroll up in the Control Center grid (HyperOS 1/2/3 below-the-fold tiles).
+            repeat(2) {
+                performSwipe(
+                    startX = width * 0.50f,
+                    startY = height * 0.78f,
+                    endX = width * 0.50f,
+                    endY = height * 0.30f,
+                    durationMs = SWIPE_DURATION_MS
+                )
+                delay(QS_SWIPE_WAIT_MS)
+                findMatchingTileInWindows(normalizedLabels)?.let { return it }
+            }
+
+            // 4) Classic MIUI horizontal pagination fallback.
+            repeat(2) {
+                performSwipe(
+                    startX = width * 0.85f,
+                    startY = height * 0.55f,
+                    endX = width * 0.15f,
+                    endY = height * 0.55f,
+                    durationMs = SWIPE_DURATION_MS
+                )
+                delay(QS_SWIPE_WAIT_MS)
+                findMatchingTileInWindows(normalizedLabels)?.let { return it }
+            }
+
+            // 5) ACTION_SCROLL_FORWARD fallback for scrollable QS containers.
+            if (scrollAnyScrollableWindowForward()) {
+                delay(QS_SWIPE_WAIT_MS)
+                findMatchingTileInWindows(normalizedLabels)?.let { return it }
+            }
+
+            return null
+        }
+
+        // 2) Split Quick Panel support (e.g., One UI 7+: notifications on left, Quick Settings on right).
         performSwipe(
             startX = width * 0.85f,
             startY = height * 0.35f,
@@ -474,7 +523,18 @@ class QuickSettingsAccessibilityService : AccessibilityService() {
             findMatchingTileInWindows(normalizedLabels)?.let { return it }
         }
 
-        // 6) ACTION_SCROLL_FORWARD fallback for scrollable QS containers.
+        // 6) Vertical grid scroll fallback for vertical Quick Settings skins.
+        performSwipe(
+            startX = width * 0.50f,
+            startY = height * 0.78f,
+            endX = width * 0.50f,
+            endY = height * 0.30f,
+            durationMs = SWIPE_DURATION_MS
+        )
+        delay(QS_SWIPE_WAIT_MS)
+        findMatchingTileInWindows(normalizedLabels)?.let { return it }
+
+        // 7) ACTION_SCROLL_FORWARD fallback for scrollable QS containers.
         if (scrollAnyScrollableWindowForward()) {
             delay(QS_SWIPE_WAIT_MS)
             findMatchingTileInWindows(normalizedLabels)?.let { return it }
@@ -498,8 +558,7 @@ class QuickSettingsAccessibilityService : AccessibilityService() {
         normalizedLabels: Set<String>
     ): Boolean {
         val pkg = node.packageName?.toString().orEmpty()
-        if (pkg == packageName) return false
-        if (pkg.isNotEmpty() && pkg != PKG_SYSTEM_UI && pkg != PKG_SETTINGS) {
+        if (!isAllowedQuickSettingsPackage(pkg, packageName)) {
             return false
         }
 
@@ -529,6 +588,7 @@ class QuickSettingsAccessibilityService : AccessibilityService() {
         while (current != null && depth < MAX_NOTIFICATION_ANCESTOR_DEPTH) {
             val viewId = current.viewIdResourceName?.lowercase(Locale.ROOT).orEmpty()
             if (viewId.contains("notification") ||
+                viewId.contains("noti_") ||
                 viewId.contains("heads_up") ||
                 viewId.contains("banner") ||
                 viewId.contains("toast")
@@ -549,7 +609,12 @@ class QuickSettingsAccessibilityService : AccessibilityService() {
             val className = current.className?.toString()?.lowercase(Locale.ROOT).orEmpty()
             if (viewId.contains("qs_tile") ||
                 viewId.contains("tile_label") ||
+                viewId.contains("tile_view") ||
+                viewId.contains("tile_container") ||
                 viewId.contains("qs_pager") ||
+                viewId.contains("qs_control") ||
+                viewId.contains("control_center") ||
+                viewId.contains("miui_qs") ||
                 className.endsWith("switch") ||
                 className.endsWith("checkbox") ||
                 current.isCheckable
@@ -813,6 +878,20 @@ class QuickSettingsAccessibilityService : AccessibilityService() {
 
         private const val PKG_SYSTEM_UI = "com.android.systemui"
         private const val PKG_SETTINGS = "com.android.settings"
+        private const val PKG_MIUI_SYSTEM_UI_PLUGIN = "miui.systemui.plugin"
+        private const val PKG_MIUI_SYSTEM_UI = "com.miui.systemui"
+
+        internal val ALLOWED_SYSTEM_PACKAGES = setOf(
+            PKG_SYSTEM_UI,
+            PKG_SETTINGS,
+            PKG_MIUI_SYSTEM_UI_PLUGIN,
+            PKG_MIUI_SYSTEM_UI
+        )
+
+        internal fun isAllowedQuickSettingsPackage(pkg: String, ownPackageName: String): Boolean {
+            if (pkg == ownPackageName) return false
+            return pkg.isEmpty() || pkg in ALLOWED_SYSTEM_PACKAGES
+        }
 
         private const val MIN_DATA_DISABLE_SEC = 2
         private const val MAX_DATA_DISABLE_SEC = 20
@@ -844,6 +923,7 @@ class QuickSettingsAccessibilityService : AccessibilityService() {
             "cellular data",
             "internet",
             "dados moveis",
+            "dados celulares",
             "datos moviles",
             "mobile daten",
             "donnees mobiles"
@@ -853,6 +933,7 @@ class QuickSettingsAccessibilityService : AccessibilityService() {
             "airplane mode",
             "flight mode",
             "modo aviao",
+            "modo de voo",
             "modo offline",
             "modo avion",
             "flugmodus",
@@ -890,6 +971,7 @@ class QuickSettingsAccessibilityService : AccessibilityService() {
 
         private val STATE_ON_LABELS = setOf(
             "on",
+            "enabled",
             "ativado",
             "ligado",
             "activado",
@@ -899,6 +981,7 @@ class QuickSettingsAccessibilityService : AccessibilityService() {
         )
         private val STATE_OFF_LABELS = setOf(
             "off",
+            "disabled",
             "desativado",
             "desligado",
             "desactivado",
@@ -910,10 +993,10 @@ class QuickSettingsAccessibilityService : AccessibilityService() {
         // "desligado", "desactivado") contain ON words as substrings. Boundaries prevent
         // partial matches such as ", online" matching ", on".
         private val STATE_OFF_TOKEN_REGEX = Regex(
-            "(?:^|[,\\s;])(?:desativado|desativada|desligado|desligada|desactivado|desactivada|off|aus|desactive|inactif)(?:$|[,\\s;])"
+            "(?:^|[,\\s;])(?:desativado|desativada|desligado|desligada|desactivado|desactivada|disabled|off|aus|desactive|inactif)(?:$|[,\\s;])"
         )
         private val STATE_ON_TOKEN_REGEX = Regex(
-            "(?:^|[,\\s;])(?:ativado|ativada|ligado|ligada|activado|activada|on|ein|active)(?:$|[,\\s;])"
+            "(?:^|[,\\s;])(?:ativado|ativada|ligado|ligada|activado|activada|enabled|on|ein|active)(?:$|[,\\s;])"
         )
 
         private val DIACRITICS_REGEX = Regex("\\p{M}+")

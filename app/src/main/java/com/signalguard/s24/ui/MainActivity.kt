@@ -49,6 +49,7 @@ import com.signalguard.s24.domain.model.ProbeOutcome
 import com.signalguard.s24.domain.model.WatchdogPhase
 import com.signalguard.s24.platform.accessibility.QuickSettingsAccessibilityService
 import com.signalguard.s24.platform.daemon.DaemonBinderProvider
+import com.signalguard.s24.platform.oem.OemDeviceHelper
 import com.signalguard.s24.platform.service.WatchdogService
 import com.signalguard.s24.platform.updater.ApkInspectionResult
 import com.signalguard.s24.platform.updater.GitHubUpdateResult
@@ -234,6 +235,19 @@ class MainActivity : AppCompatActivity() {
         }
         setup.btnGuideLocation.setOnClickListener {
             locationPermissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+        }
+        val isXiaomi = OemDeviceHelper.isXiaomiFamily()
+        setup.sectionXiaomiSetup.visibility = if (isXiaomi) View.VISIBLE else View.GONE
+        setup.btnXiaomiAutostart.setOnClickListener {
+            openFirstSupportedIntent(*OemDeviceHelper.createXiaomiAutostartIntents(packageName))
+        }
+        setup.btnXiaomiBatterySaver.setOnClickListener {
+            openFirstSupportedIntent(
+                *OemDeviceHelper.createXiaomiBatterySaverIntents(packageName, getString(R.string.app_name))
+            )
+        }
+        setup.btnXiaomiOtherPerms.setOnClickListener {
+            openFirstSupportedIntent(*OemDeviceHelper.createXiaomiOtherPermissionsIntents(packageName))
         }
         setup.btnGuideCopyCloudflareDns.setOnClickListener {
             copyToClipboard(

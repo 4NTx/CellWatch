@@ -357,7 +357,10 @@ class RadioBackendManager(
                     backend = backend,
                     detail = "ADB Daemon backend is unavailable."
                 )
-            val menuCommands = RadioControlImpl.resolveHiddenRadioMenuCommands(Build.MANUFACTURER)
+            val menuCommands = RadioControlImpl.resolveHiddenRadioMenuCommands(
+                Build.MANUFACTURER,
+                Build.BRAND
+            )
             try {
                 val primaryOut = service.execShell(menuCommands.primaryCmd, RADIO_MENU_TIMEOUT_MS).orEmpty()
                 if (isShellStartSuccessful(primaryOut)) {

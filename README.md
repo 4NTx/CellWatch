@@ -25,7 +25,7 @@ CellWatch runs in three tiers (in `AUTO` mode it selects the highest available t
 - **ADB Daemon (optional, no root, no companion apps):** Launched once per reboot via USB or wireless debugging (`app_process` reading directly from the installed APK). Enables screen-off recovery, Private DNS writes, network mode switching (L2/L2.5), and OEM hidden radio menus.
 - **Manual:** Monitoring and alerts only, until Accessibility is enabled or the ADB Daemon is started.
 
-Quick Settings tile labels are matched across Samsung One UI and Pixel/AOSP builds in English, Portuguese, Spanish, German, and French.
+Quick Settings tile labels are matched across Samsung One UI, Xiaomi HyperOS/MIUI, and Pixel/AOSP builds in English, Portuguese, Spanish, German, and French.
 
 ## Installation and permissions
 
@@ -42,6 +42,7 @@ In the app's **Setup** tab, grant the five core permissions:
 Additional setup tips:
 
 - **Permanent Private DNS:** Even without the ADB Daemon, setting Private DNS in Android network settings to `1dot1dot1dot1.cloudflare-dns.com` (Cloudflare) or `dns.google` (Google) resolves most carrier DNS stalls without restarting the modem.
+- **Xiaomi / Redmi / POCO (HyperOS & MIUI):** On Xiaomi-family devices, a dedicated card appears in **Setup** with direct shortcuts to **Autostart**, **Battery Saver** (set to *No restrictions*), and **Other Permissions**. Also lock CellWatch in Recents so HyperOS does not revoke Accessibility. If using the optional ADB Daemon, enable **USB debugging (Security settings)** in Developer Options.
 - **Optional ADB Daemon:** Enable Developer Options and USB or wireless debugging, then run `.\scripts\adb_tools.ps1 -Action StartDaemon` (or copy the shell command from the **Setup** tab).
 - **In-app updates:** Supports checking `4NTx/CellWatch` releases over HTTPS and installing local APKs in place (requires *Install unknown apps* permission).
 
@@ -87,6 +88,7 @@ CellWatch separates pure domain logic (`domain/`), persistence (`data/`), Androi
 ## Compatibility
 
 - Android 10 through 16+ (`minSdk 29`, `targetSdk 35`).
+- Samsung One UI, Xiaomi / Redmi / POCO (HyperOS & MIUI), Pixel/AOSP, and generic Android builds.
 - Carrier-agnostic, with EARFCN/NR-ARFCN decoding for global 3GPP LTE and 5G NR bands.
 - Previously shipped under package ID `com.signalguard.s24`. That technical ID (along with provider authorities and `SharedPreferences` names) is kept unchanged so existing installs upgrade in place without losing configuration or logs.
 

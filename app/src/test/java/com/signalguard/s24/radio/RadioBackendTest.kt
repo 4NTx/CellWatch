@@ -5,6 +5,7 @@ import com.signalguard.s24.domain.model.BackendMode
 import com.signalguard.s24.platform.accessibility.QuickSettingsAccessibilityService
 import com.signalguard.s24.platform.daemon.DaemonBinderProvider
 import com.signalguard.s24.platform.daemon.RadioControlImpl
+import com.signalguard.s24.platform.oem.OemDeviceHelper
 import com.signalguard.s24.platform.radio.BackendAvailability
 import com.signalguard.s24.platform.radio.BackendSelector
 import org.junit.Assert.assertEquals
@@ -154,5 +155,91 @@ class RadioBackendTest {
                 hasTileHint = true
             )
         )
+        assertTrue(
+            QuickSettingsAccessibilityService.matchesAnyLabel(
+                QuickSettingsAccessibilityService.normalizeLabel("Modo de voo"),
+                airplaneLabels
+            )
+        )
+        assertTrue(
+            QuickSettingsAccessibilityService.matchesAnyLabel(
+                QuickSettingsAccessibilityService.normalizeLabel("Dados celulares, Desativado"),
+                mobileLabels
+            )
+        )
+        assertTrue(
+            QuickSettingsAccessibilityService.matchesAnyLabel(
+                QuickSettingsAccessibilityService.normalizeLabel("Mobile data, Disabled"),
+                mobileLabels
+            )
+        )
+        assertTrue(
+            QuickSettingsAccessibilityService.matchesAnyLabel(
+                QuickSettingsAccessibilityService.normalizeLabel("Mobile data, Enabled"),
+                mobileLabels
+            )
+        )
+        assertEquals(
+            false,
+            QuickSettingsAccessibilityService.inferCheckedStateFromDescription("mobile data, disabled")
+        )
+        assertEquals(
+            true,
+            QuickSettingsAccessibilityService.inferCheckedStateFromDescription("mobile data, enabled")
+        )
+    }
+
+    @Test
+    fun oemDeviceHelperIdentifiesXiaomiFamilyAndSamsung() {
+        assertTrue(OemDeviceHelper.isXiaomiFamily(manufacturer = "Xiaomi", brand = "Xiaomi"))
+        assertTrue(OemDeviceHelper.isXiaomiFamily(manufacturer = "Xiaomi", brand = "Redmi"))
+        assertTrue(OemDeviceHelper.isXiaomiFamily(manufacturer = "  xiaomi ", brand = "POCO"))
+        assertTrue(OemDeviceHelper.isXiaomiFamily(manufacturer = "Other", brand = "redmi"))
+        assertTrue(OemDeviceHelper.isXiaomiFamily(manufacturer = "POCO", brand = "Other"))
+
+        assertFalse(OemDeviceHelper.isXiaomiFamily(manufacturer = "samsung", brand = "samsung"))
+        assertFalse(OemDeviceHelper.isXiaomiFamily(manufacturer = "Google", brand = "google"))
+        assertFalse(OemDeviceHelper.isXiaomiFamily(manufacturer = "motorola", brand = "motorola"))
+        assertFalse(OemDeviceHelper.isXiaomiFamily(manufacturer = null, brand = null))
+        assertFalse(OemDeviceHelper.isXiaomiFamily(manufacturer = "", brand = ""))
+
+        assertTrue(OemDeviceHelper.isSamsung("samsung"))
+        assertTrue(OemDeviceHelper.isSamsung("  Samsung "))
+        assertFalse(OemDeviceHelper.isSamsung("Xiaomi"))
+        assertFalse(OemDeviceHelper.isSamsung(null))
+    }
+
+    @Test
+    fun accessibilityPackageAllowlistSupportsHyperOsAndRejectsForeignApps() {
+        val ownPkg = "com.signalguard.s24"
+        assertTrue(QuickSettingsAccessibilityService.isAllowedQuickSettingsPackage("com.android.systemui", ownPkg))
+        assertTrue(QuickSettingsAccessibilityService.isAllowedQuickSettingsPackage("com.android.settings", ownPkg))
+        assertTrue(QuickSettingsAccessibilityService.isAllowedQuickSettingsPackage("miui.systemui.plugin", ownPkg))
+        assertTrue(QuickSettingsAccessibilityService.isAllowedQuickSettingsPackage("com.miui.systemui", ownPkg))
+        assertTrue(QuickSettingsAccessibilityService.isAllowedQuickSettingsPackage("", ownPkg))
+
+        assertFalse(QuickSettingsAccessibilityService.isAllowedQuickSettingsPackage(ownPkg, ownPkg))
+        assertFalse(QuickSettingsAccessibilityService.isAllowedQuickSettingsPackage("com.example.other", ownPkg))
+    }
+
+    @Test
+    fun hiddenRadioMenuCommandsResolveForSamsungXiaomiAndAosp() {
+        val samsung = RadioControlImpl.resolveHiddenRadioMenuCommands("samsung", "samsung")
+        assertEquals(RadioControlImpl.SAMSUNG_BAND_MENU_START_CMD, samsung.primaryCmd)
+        assertEquals(RadioControlImpl.SAMSUNG_BAND_SECRET_CODE_CMD, samsung.fallbackCmd)
+        assertEquals("Band Selection (*#2263#)", samsung.displayLabel)
+
+        val xiaomi = RadioControlImpl.resolveHiddenRadioMenuCommands("Xiaomi", "Redmi")
+        assertEquals(RadioControlImpl.AOSP_RADIO_INFO_START_CMD, xiaomi.primaryCmd)
+        assertEquals(RadioControlImpl.XIAOMI_TESTING_SETTINGS_CMD, xiaomi.fallbackCmd)
+        assertEquals("Testing Menu (*#*#4636#*#*)", xiaomi.displayLabel)
+
+        val poco = RadioControlImpl.resolveHiddenRadioMenuCommands("Xiaomi", "POCO")
+        assertEquals(RadioControlImpl.XIAOMI_TESTING_SETTINGS_CMD, poco.fallbackCmd)
+
+        val pixel = RadioControlImpl.resolveHiddenRadioMenuCommands("Google", "google")
+        assertEquals(RadioControlImpl.AOSP_RADIO_INFO_START_CMD, pixel.primaryCmd)
+        assertEquals(RadioControlImpl.AOSP_SETTINGS_RADIO_INFO_START_CMD, pixel.fallbackCmd)
+        assertEquals("RadioInfo menu", pixel.displayLabel)
     }
 }
