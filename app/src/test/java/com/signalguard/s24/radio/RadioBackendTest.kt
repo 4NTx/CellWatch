@@ -242,4 +242,52 @@ class RadioBackendTest {
         assertEquals(RadioControlImpl.AOSP_SETTINGS_RADIO_INFO_START_CMD, pixel.fallbackCmd)
         assertEquals("RadioInfo menu", pixel.displayLabel)
     }
+
+    @Test
+    fun mobileDataEnabledPrefersTelephonyManagerOverStaleGlobalSettings() {
+        assertEquals(
+            true,
+            QuickSettingsAccessibilityService.resolveMobileDataEnabled(
+                telephonyValue = true,
+                perSubSetting = 0,
+                globalSetting = 0
+            )
+        )
+        assertEquals(
+            false,
+            QuickSettingsAccessibilityService.resolveMobileDataEnabled(
+                telephonyValue = false,
+                perSubSetting = 1,
+                globalSetting = 1
+            )
+        )
+        assertEquals(
+            true,
+            QuickSettingsAccessibilityService.resolveMobileDataEnabled(
+                telephonyValue = null,
+                perSubSetting = 1,
+                globalSetting = 0
+            )
+        )
+        assertEquals(
+            false,
+            QuickSettingsAccessibilityService.resolveMobileDataEnabled(
+                telephonyValue = null,
+                perSubSetting = -1,
+                globalSetting = 0
+            )
+        )
+        assertNull(
+            QuickSettingsAccessibilityService.resolveMobileDataEnabled(
+                telephonyValue = null,
+                perSubSetting = -1,
+                globalSetting = -1
+            )
+        )
+
+        assertTrue("desligar" in QuickSettingsAccessibilityService.POSITIVE_DIALOG_LABELS)
+        assertTrue("ligar" in QuickSettingsAccessibilityService.POSITIVE_DIALOG_LABELS)
+        assertTrue("sim" in QuickSettingsAccessibilityService.POSITIVE_DIALOG_LABELS)
+        assertTrue("yes" in QuickSettingsAccessibilityService.POSITIVE_DIALOG_LABELS)
+    }
 }

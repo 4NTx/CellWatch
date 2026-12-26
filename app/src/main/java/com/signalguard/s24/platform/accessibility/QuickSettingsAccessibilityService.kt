@@ -89,26 +89,33 @@ class QuickSettingsAccessibilityService : AccessibilityService() {
             SubscriptionManager.getDefaultDataSubscriptionId()
         }.getOrDefault(SubscriptionManager.INVALID_SUBSCRIPTION_ID)
 
-        if (defaultSubId > 0) {
-            val perSub = runCatching {
+        val telephonyValue = runCatching {
+            val tm = getSystemService(TelephonyManager::class.java) ?: return@runCatching null
+            if (defaultSubId > 0) {
+                runCatching { tm.createForSubscriptionId(defaultSubId).isDataEnabled }
+                    .getOrElse { tm.isDataEnabled }
+            } else {
+                tm.isDataEnabled
+            }
+        }.getOrNull()
+
+        if (telephonyValue != null) {
+            return resolveMobileDataEnabled(telephonyValue, -1, -1)
+        }
+
+        val perSub = if (defaultSubId > 0) {
+            runCatching {
                 Settings.Global.getInt(contentResolver, "mobile_data$defaultSubId", -1)
             }.getOrDefault(-1)
-            if (perSub == 0 || perSub == 1) return perSub == 1
+        } else {
+            -1
         }
 
         val globalVal = runCatching {
             Settings.Global.getInt(contentResolver, "mobile_data", -1)
         }.getOrDefault(-1)
-        if (globalVal == 0 || globalVal == 1) return globalVal == 1
 
-        return runCatching {
-            val tm = getSystemService(TelephonyManager::class.java) ?: return@runCatching null
-            if (defaultSubId > 0) {
-                tm.createForSubscriptionId(defaultSubId).isDataEnabled
-            } else {
-                tm.isDataEnabled
-            }
-        }.getOrNull()
+        return resolveMobileDataEnabled(telephonyValue, perSub, globalVal)
     }
 
     suspend fun toggleMobileData(disableSec: Int): RadioActionResult {
@@ -422,6 +429,12 @@ class QuickSettingsAccessibilityService : AccessibilityService() {
     }
 
     private suspend fun findQuickSettingsTile(normalizedLabels: Set<String>): AccessibilityNodeInfo? {
+        // Reuse the already-open shade on the second half of an L1/L3 toggle so MIUI/HyperOS
+        // does not close or reset the Control Center scroll position.
+        if (shadeOpened) {
+            findMatchingTileInWindows(normalizedLabels)?.let { return it }
+        }
+
         // 1) Open the native Quick Settings shade BEFORE scanning windows to avoid matching notifications.
         shadeOpened = true
         performGlobalAction(GLOBAL_ACTION_QUICK_SETTINGS)
@@ -442,8 +455,8 @@ class QuickSettingsAccessibilityService : AccessibilityService() {
             delay(QS_OPEN_WAIT_MS)
             findMatchingTileInWindows(normalizedLabels)?.let { return it }
 
-            // 3) Vertical scroll up in the Control Center grid (HyperOS 1/2/3 below-the-fold tiles).
-            repeat(2) {
+            // 3) Vertical scroll up in the Control Center grid (MIUI 13/14 & HyperOS below-the-fold tiles).
+            repeat(3) {
                 performSwipe(
                     startX = width * 0.50f,
                     startY = height * 0.78f,
@@ -893,6 +906,17 @@ class QuickSettingsAccessibilityService : AccessibilityService() {
             return pkg.isEmpty() || pkg in ALLOWED_SYSTEM_PACKAGES
         }
 
+        internal fun resolveMobileDataEnabled(
+            telephonyValue: Boolean?,
+            perSubSetting: Int,
+            globalSetting: Int
+        ): Boolean? {
+            if (telephonyValue != null) return telephonyValue
+            if (perSubSetting == 0 || perSubSetting == 1) return perSubSetting == 1
+            if (globalSetting == 0 || globalSetting == 1) return globalSetting == 1
+            return null
+        }
+
         private const val MIN_DATA_DISABLE_SEC = 2
         private const val MAX_DATA_DISABLE_SEC = 20
         private const val MIN_AIRPLANE_WAIT_SEC = 5
@@ -946,9 +970,13 @@ class QuickSettingsAccessibilityService : AccessibilityService() {
             "turn on",
             "enable",
             "ok",
+            "yes",
             "done",
             "desativar",
             "ativar",
+            "desligar",
+            "ligar",
+            "sim",
             "concluir",
             "desactivar",
             "activar",

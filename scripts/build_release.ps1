@@ -293,6 +293,7 @@ try {
         "- Clean layered architecture (``domain/``, ``data/``, ``platform/``, ``di/``, ``ui/``) with zero root and zero Shizuku dependencies.",
         "- Three-tier radio execution: optional ADB Daemon (``app_process``), multi-OEM Accessibility Service (Samsung One UI, Xiaomi HyperOS/MIUI Control Center with vertical scroll and ``miui.systemui.plugin``, and Pixel/AOSP; EN/PT/ES/DE/FR tile matching), and Manual mode.",
         "- Conditional Xiaomi / Redmi / POCO setup card with direct shortcuts for Autostart, Battery Saver (PowerKeeper), and Other Permissions, plus ``*#*#4636#*#*`` Testing menu fallback.",
+        "- Fixed Dual-SIM Xiaomi MIUI/HyperOS Accessibility toggle reliability: prioritizes ``TelephonyManager.isDataEnabled`` over stale ``Settings.Global`` keys, reuses the already-open Control Center shade during L1/L3 cycles, and supports additional PT/EN confirmation labels.",
         "- Escalation ladder: L0.5 Private DNS fallback (Cloudflare or Google), L1 Mobile Data cycle with PDN IP/PCI checks, L2 network mode switch (default ``LTE Only``), optional L2.5 15s 3G test with rollback, L3 Airplane Mode cycle, and exponential backoff.",
         "- Global 3GPP LTE and 5G NR band decoder with low-band congestion detection.",
         "- Bounded resource usage: 500-entry / 512 KB rotating event log and 32-entry LRU PCI health tracker.",
