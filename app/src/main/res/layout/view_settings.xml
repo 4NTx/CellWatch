@@ -1,0 +1,687 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/sg_background"
+    android:clipToPadding="false"
+    android:fillViewport="true">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="@dimen/space_md">
+
+        <LinearLayout
+            android:id="@+id/settingsContent"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintWidth_max="@dimen/content_max_width">
+
+            <!-- Diagnostics & Event Log -->
+            <TextView
+                style="@style/Widget.CellWatch.SectionLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_xs"
+                android:layout_marginBottom="@dimen/space_sm"
+                android:text="@string/ui_diag_section_title" />
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.CellWatch.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/space_md">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_md">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnExportDiagnostic"
+                        style="@style/Widget.CellWatch.Button.Outlined"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="@dimen/touch_min"
+                        android:text="@string/ui_btn_export_diagnostic"
+                        android:textSize="13sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnToggleLogs"
+                        style="@style/Widget.CellWatch.Button.Outlined"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_sm"
+                        android:minHeight="@dimen/touch_min"
+                        android:text="@string/ui_btn_show_logs"
+                        android:textSize="13sp" />
+
+                    <LinearLayout
+                        android:id="@+id/layoutLogsContainer"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_sm"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <com.google.android.material.chip.ChipGroup
+                            android:id="@+id/chipGroupLogFilter"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            app:checkedChip="@+id/chipFilterAll"
+                            app:selectionRequired="true"
+                            app:singleSelection="true">
+
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/chipFilterAll"
+                                style="@style/Widget.Material3.Chip.Filter"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:minHeight="@dimen/touch_min"
+                                android:text="@string/ui_filter_all"
+                                android:textColor="@color/sg_text_primary" />
+
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/chipFilterErrors"
+                                style="@style/Widget.Material3.Chip.Filter"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:minHeight="@dimen/touch_min"
+                                android:text="@string/ui_filter_errors"
+                                android:textColor="@color/sg_text_primary" />
+
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/chipFilterRecoveries"
+                                style="@style/Widget.Material3.Chip.Filter"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:minHeight="@dimen/touch_min"
+                                android:text="@string/ui_filter_recovery"
+                                android:textColor="@color/sg_text_primary" />
+                        </com.google.android.material.chip.ChipGroup>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_sm"
+                            android:orientation="horizontal">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnCopyLogs"
+                                style="@style/Widget.CellWatch.Button.Outlined"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="@dimen/space_sm"
+                                android:layout_weight="1"
+                                android:minHeight="@dimen/touch_min"
+                                android:text="@string/ui_btn_copy_logs"
+                                android:textSize="13sp" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnClearLogs"
+                                style="@style/Widget.CellWatch.Button.Outlined"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:minHeight="@dimen/touch_min"
+                                android:text="@string/ui_btn_clear_logs"
+                                android:textColor="@color/sg_error"
+                                android:textSize="13sp" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tvLogsEmpty"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_sm"
+                            android:fontFamily="monospace"
+                            android:gravity="center"
+                            android:padding="@dimen/space_md"
+                            android:text="@string/ui_logs_empty"
+                            android:textColor="@color/sg_text_muted"
+                            android:textSize="12sp"
+                            android:visibility="gone" />
+
+                        <androidx.recyclerview.widget.RecyclerView
+                            android:id="@+id/rvLogs"
+                            android:layout_width="match_parent"
+                            android:layout_height="@dimen/logs_list_height"
+                            android:layout_marginTop="@dimen/space_sm"
+                            android:nestedScrollingEnabled="true"
+                            tools:listitem="@layout/item_log_entry" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Automation Switches -->
+            <TextView
+                style="@style/Widget.CellWatch.SectionLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_xs"
+                android:layout_marginBottom="@dimen/space_sm"
+                android:text="@string/ui_auto_section_title" />
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.CellWatch.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/space_md">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchAutoDns"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="@dimen/touch_min"
+                        android:paddingHorizontal="@dimen/space_md"
+                        android:paddingVertical="@dimen/space_sm"
+                        android:text="@string/ui_switch_auto_dns_title"
+                        android:textColor="@color/sg_text_primary"
+                        android:textSize="14sp" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/divider_thickness"
+                        android:background="@color/sg_border" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchPocketSave"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="@dimen/touch_min"
+                        android:paddingHorizontal="@dimen/space_md"
+                        android:paddingVertical="@dimen/space_sm"
+                        android:text="@string/ui_switch_pocket_title"
+                        android:textColor="@color/sg_text_primary"
+                        android:textSize="14sp" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/divider_thickness"
+                        android:background="@color/sg_border" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchMobility"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="@dimen/touch_min"
+                        android:paddingHorizontal="@dimen/space_md"
+                        android:paddingVertical="@dimen/space_sm"
+                        android:text="@string/ui_switch_mobility_title"
+                        android:textColor="@color/sg_text_primary"
+                        android:textSize="14sp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Parameters & Manual Controls (Collapsed by Default) -->
+            <TextView
+                style="@style/Widget.CellWatch.SectionLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_xs"
+                android:layout_marginBottom="@dimen/space_sm"
+                android:text="@string/ui_params_section_title" />
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.CellWatch.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/space_md">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_md">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnToggleAdvanced"
+                        style="@style/Widget.CellWatch.Button.Outlined"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="@dimen/touch_min"
+                        android:text="@string/ui_btn_show_advanced"
+                        android:textSize="13sp" />
+
+                    <LinearLayout
+                        android:id="@+id/layoutAdvancedOptions"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_md"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <!-- Manual Actions -->
+                        <TextView
+                            style="@style/Widget.CellWatch.SectionLabel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="@dimen/space_sm"
+                            android:text="@string/ui_manual_controls_label" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnManualL1"
+                            style="@style/Widget.CellWatch.Button.Outlined"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:minHeight="@dimen/touch_min"
+                            android:text="@string/ui_action_l1"
+                            android:textSize="13sp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnManualL2"
+                            style="@style/Widget.CellWatch.Button.Outlined"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_sm"
+                            android:minHeight="@dimen/touch_min"
+                            android:text="@string/ui_action_l2"
+                            android:textSize="13sp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnSafe3gTest"
+                            style="@style/Widget.CellWatch.Button.Outlined"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_sm"
+                            android:minHeight="@dimen/touch_min"
+                            android:text="@string/ui_action_safe_3g"
+                            android:textSize="13sp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnManualL3"
+                            style="@style/Widget.CellWatch.Button.Outlined"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_sm"
+                            android:minHeight="@dimen/touch_min"
+                            android:text="@string/ui_action_l3"
+                            android:textSize="13sp" />
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="@dimen/divider_thickness"
+                            android:layout_marginVertical="@dimen/space_md"
+                            android:background="@color/sg_border" />
+
+                        <!-- Timing Sliders -->
+                        <TextView
+                            style="@style/Widget.CellWatch.SectionLabel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="@dimen/space_sm"
+                            android:text="@string/ui_sliders_label" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/ui_slider_interval_label"
+                                android:textColor="@color/sg_text_primary"
+                                android:textSize="13sp" />
+
+                            <TextView
+                                android:id="@+id/tvIntervalValue"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="monospace"
+                                android:fontFeatureSettings="tnum"
+                                android:textColor="@color/sg_text_secondary"
+                                android:textSize="13sp"
+                                tools:text="2 min" />
+                        </LinearLayout>
+
+                        <com.google.android.material.slider.Slider
+                            android:id="@+id/sliderInterval"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:stepSize="1"
+                            android:value="2"
+                            android:valueFrom="1"
+                            android:valueTo="10" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_sm"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/ui_slider_airplane_label"
+                                android:textColor="@color/sg_text_primary"
+                                android:textSize="13sp" />
+
+                            <TextView
+                                android:id="@+id/tvAirplaneWaitValue"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="monospace"
+                                android:fontFeatureSettings="tnum"
+                                android:textColor="@color/sg_text_secondary"
+                                android:textSize="13sp"
+                                tools:text="8 s" />
+                        </LinearLayout>
+
+                        <com.google.android.material.slider.Slider
+                            android:id="@+id/sliderAirplaneWait"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:stepSize="1"
+                            android:value="8"
+                            android:valueFrom="5"
+                            android:valueTo="15" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_sm"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/ui_slider_cooldown_label"
+                                android:textColor="@color/sg_text_primary"
+                                android:textSize="13sp" />
+
+                            <TextView
+                                android:id="@+id/tvCooldownValue"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="monospace"
+                                android:fontFeatureSettings="tnum"
+                                android:textColor="@color/sg_text_secondary"
+                                android:textSize="13sp"
+                                tools:text="3 min" />
+                        </LinearLayout>
+
+                        <com.google.android.material.slider.Slider
+                            android:id="@+id/sliderCooldown"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:stepSize="1"
+                            android:value="3"
+                            android:valueFrom="1"
+                            android:valueTo="10" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_sm"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/ui_slider_failures_label"
+                                android:textColor="@color/sg_text_primary"
+                                android:textSize="13sp" />
+
+                            <TextView
+                                android:id="@+id/tvMaxFailuresValue"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="monospace"
+                                android:fontFeatureSettings="tnum"
+                                android:textColor="@color/sg_text_secondary"
+                                android:textSize="13sp"
+                                tools:text="3 retries" />
+                        </LinearLayout>
+
+                        <com.google.android.material.slider.Slider
+                            android:id="@+id/sliderMaxFailures"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:stepSize="1"
+                            android:value="3"
+                            android:valueFrom="1"
+                            android:valueTo="5" />
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="@dimen/divider_thickness"
+                            android:layout_marginVertical="@dimen/space_md"
+                            android:background="@color/sg_border" />
+
+                        <!-- Behavior Switches -->
+                        <TextView
+                            style="@style/Widget.CellWatch.SectionLabel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="@dimen/space_xs"
+                            android:text="@string/ui_behavior_label" />
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/switchEnableL2"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:minHeight="@dimen/touch_min"
+                            android:text="@string/ui_switch_enable_l2_title"
+                            android:textColor="@color/sg_text_primary"
+                            android:textSize="14sp" />
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/switchSafe3gFallback"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:minHeight="@dimen/touch_min"
+                            android:text="@string/ui_switch_safe_3g_title"
+                            android:textColor="@color/sg_text_primary"
+                            android:textSize="14sp" />
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/switchSkipVpn"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:minHeight="@dimen/touch_min"
+                            android:text="@string/ui_switch_skip_vpn_title"
+                            android:textColor="@color/sg_text_primary"
+                            android:textSize="14sp" />
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/switchAutoBoot"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:minHeight="@dimen/touch_min"
+                            android:text="@string/ui_switch_auto_boot_title"
+                            android:textColor="@color/sg_text_primary"
+                            android:textSize="14sp" />
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="@dimen/divider_thickness"
+                            android:layout_marginVertical="@dimen/space_md"
+                            android:background="@color/sg_border" />
+
+                        <!-- Private DNS Provider -->
+                        <TextView
+                            style="@style/Widget.CellWatch.SectionLabel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="@dimen/space_xs"
+                            android:text="@string/ui_dns_provider_label" />
+
+                        <RadioGroup
+                            android:id="@+id/radioGroupDnsProvider"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content">
+
+                            <com.google.android.material.radiobutton.MaterialRadioButton
+                                android:id="@+id/radioDnsCloudflare"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:minHeight="@dimen/touch_min"
+                                android:text="@string/ui_dns_provider_cloudflare"
+                                android:textColor="@color/sg_text_primary"
+                                android:textSize="13sp" />
+
+                            <com.google.android.material.radiobutton.MaterialRadioButton
+                                android:id="@+id/radioDnsGoogle"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:minHeight="@dimen/touch_min"
+                                android:text="@string/ui_dns_provider_google"
+                                android:textColor="@color/sg_text_primary"
+                                android:textSize="13sp" />
+                        </RadioGroup>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_sm"
+                            android:orientation="horizontal">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnApplyPrivateDns"
+                                style="@style/Widget.CellWatch.Button.Outlined"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="@dimen/space_sm"
+                                android:layout_weight="1"
+                                android:minHeight="@dimen/touch_min"
+                                android:text="@string/ui_dns_apply_now"
+                                android:textSize="13sp" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnRestoreAutoDns"
+                                style="@style/Widget.CellWatch.Button.Outlined"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:minHeight="@dimen/touch_min"
+                                android:text="@string/ui_dns_restore_auto"
+                                android:textSize="13sp" />
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="@dimen/divider_thickness"
+                            android:layout_marginVertical="@dimen/space_md"
+                            android:background="@color/sg_border" />
+
+                        <!-- Preferred Network Mode -->
+                        <TextView
+                            style="@style/Widget.CellWatch.SectionLabel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="@dimen/space_xs"
+                            android:text="@string/ui_network_mode_label" />
+
+                        <RadioGroup
+                            android:id="@+id/radioGroupNetworkMode"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content">
+
+                            <com.google.android.material.radiobutton.MaterialRadioButton
+                                android:id="@+id/radioNetLteOnly"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:minHeight="@dimen/touch_min"
+                                android:text="@string/ui_net_lte_only"
+                                android:textColor="@color/sg_text_primary"
+                                android:textSize="13sp" />
+
+                            <com.google.android.material.radiobutton.MaterialRadioButton
+                                android:id="@+id/radioNetNrLte"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:minHeight="@dimen/touch_min"
+                                android:text="@string/ui_net_nr_lte"
+                                android:textColor="@color/sg_text_primary"
+                                android:textSize="13sp" />
+
+                            <com.google.android.material.radiobutton.MaterialRadioButton
+                                android:id="@+id/radioNetNrLte3g"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:minHeight="@dimen/touch_min"
+                                android:text="@string/ui_net_nr_lte_3g"
+                                android:textColor="@color/sg_text_primary"
+                                android:textSize="13sp" />
+                        </RadioGroup>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="@dimen/divider_thickness"
+                            android:layout_marginVertical="@dimen/space_md"
+                            android:background="@color/sg_border" />
+
+                        <!-- Execution Mode -->
+                        <TextView
+                            style="@style/Widget.CellWatch.SectionLabel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="@dimen/space_xs"
+                            android:text="@string/ui_backend_label" />
+
+                        <TextView
+                            android:id="@+id/tvBackendSummary"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="@dimen/space_xs"
+                            android:fontFamily="monospace"
+                            android:textColor="@color/sg_text_secondary"
+                            android:textSize="12sp"
+                            tools:text="Active: ADB Daemon" />
+
+                        <RadioGroup
+                            android:id="@+id/radioGroupBackend"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content">
+
+                            <com.google.android.material.radiobutton.MaterialRadioButton
+                                android:id="@+id/radioBackendAuto"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:minHeight="@dimen/touch_min"
+                                android:text="@string/ui_backend_auto"
+                                android:textColor="@color/sg_text_primary"
+                                android:textSize="13sp" />
+
+                            <com.google.android.material.radiobutton.MaterialRadioButton
+                                android:id="@+id/radioBackendDaemon"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:minHeight="@dimen/touch_min"
+                                android:text="@string/ui_backend_daemon"
+                                android:textColor="@color/sg_text_primary"
+                                android:textSize="13sp" />
+
+                            <com.google.android.material.radiobutton.MaterialRadioButton
+                                android:id="@+id/radioBackendAccessibility"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:minHeight="@dimen/touch_min"
+                                android:text="@string/ui_backend_accessibility"
+                                android:textColor="@color/sg_text_primary"
+                                android:textSize="13sp" />
+                        </RadioGroup>
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+        </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.core.widget.NestedScrollView>

@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home / Dashboard -->
+    <string name="ui_brand_wordmark">CellWatch</string>
+    <string name="ui_badge_self_daemon">ADB DAEMON</string>
+    <string name="ui_badge_accessibility">ACCESSIBILITY</string>
+    <string name="ui_badge_assistant">MANUAL</string>
+
+    <string name="ui_action_start_monitoring">Start Monitoring</string>
+    <string name="ui_action_stop_monitoring">Stop Monitoring</string>
+    <string name="ui_action_resume_safe_pause">Resume Monitoring</string>
+    <string name="ui_action_run_probe">Run connectivity check</string>
+
+    <string name="ui_phase_idle">Idle</string>
+    <string name="ui_phase_monitoring">Monitoring</string>
+    <string name="ui_phase_confirming">Confirming outage</string>
+    <string name="ui_phase_recovering_dns">Recovering (L0.5 DNS)</string>
+    <string name="ui_phase_recovering_l1">Recovering (L1 Data)</string>
+    <string name="ui_phase_recovering_l2">Recovering (L2 Mode)</string>
+    <string name="ui_phase_recovering_l3">Recovering (L3 Airplane)</string>
+    <string name="ui_phase_cooldown">Cooldown</string>
+    <string name="ui_phase_safe_paused">Safe Paused</string>
+    <string name="ui_phase_waiting_unlock">Awaiting Unlock</string>
+
+    <string name="ui_status_fallback">--</string>
+    <string name="ui_status_idle_detail">Stopped</string>
+    <string name="ui_status_healthy_detail">Connected</string>
+    <string name="ui_status_checking_detail">Checking...</string>
+    <string name="ui_status_safe_paused_detail">Paused after repeated failures</string>
+    <string name="ui_status_waiting_unlock_detail">Unlock to continue</string>
+    <string name="ui_status_error_backend">Setup required</string>
+
+    <string name="ui_telemetry_carrier_label">CARRIER / SIM</string>
+    <string name="ui_telemetry_network_label">NETWORK / BAND</string>
+    <string name="ui_telemetry_signal_label">PCI / SIGNAL</string>
+    <string name="ui_telemetry_ip_label">PDN IP / LATENCY</string>
+
+    <string name="ui_warn_low_band">Low-band congestion (SINR &lt;= 0 dB)</string>
+    <string name="ui_warn_mobility">Mobility guard active</string>
+    <string name="ui_warn_pocket">Screen-off power save active</string>
+    <string name="ui_warn_vpn">VPN tunnel active</string>
+
+    <string name="ui_setup_banner_format">Setup: %1$d/5</string>
+    <string name="ui_setup_banner_action">Open Setup</string>
+
+    <!-- Status Badges -->
+    <string name="ui_tag_granted">GRANTED</string>
+    <string name="ui_tag_required">REQUIRED</string>
+    <string name="ui_tag_optional">OPTIONAL</string>
+    <string name="ui_tag_active">ACTIVE</string>
+    <string name="ui_tag_not_started">NOT STARTED</string>
+
+    <!-- Setup Tab -->
+    <string name="ui_setup_readiness_format">%1$d / 5 permissions</string>
+    <string name="ui_setup_readiness_complete">Ready</string>
+
+    <string name="ui_perm_section_title">PERMISSIONS</string>
+    <string name="ui_perm_accessibility_title">Accessibility Service</string>
+    <string name="ui_perm_accessibility_restricted">Restricted settings: App Info &gt; Menu &gt; Allow restricted settings</string>
+    <string name="ui_perm_accessibility_app_info">App Info</string>
+    <string name="ui_perm_accessibility_enable">Enable</string>
+
+    <string name="ui_perm_battery_title">Unrestricted Battery</string>
+    <string name="ui_perm_battery_action">Allow</string>
+
+    <string name="ui_perm_notifications_title">Notifications</string>
+    <string name="ui_perm_notifications_action">Allow</string>
+
+    <string name="ui_perm_phone_title">Phone State</string>
+    <string name="ui_perm_phone_sub">Call guard &amp; carrier</string>
+    <string name="ui_perm_phone_action">Grant</string>
+
+    <string name="ui_perm_location_title">Precise Location</string>
+    <string name="ui_perm_location_sub">Band, PCI, RSRP, SINR</string>
+    <string name="ui_perm_location_action">Grant</string>
+
+    <!-- Private DNS Card -->
+    <string name="ui_dns_section_title">PRIVATE DNS</string>
+    <string name="ui_dns_copy_cloudflare">Copy Cloudflare</string>
+    <string name="ui_dns_copy_google">Copy Google</string>
+    <string name="ui_dns_open_settings">Open Settings</string>
+    <string name="ui_dns_copied_toast">Copied Private DNS hostname: %1$s</string>
+
+    <!-- Developer Mode Daemon Card -->
+    <string name="ui_daemon_section_title">ADB DAEMON</string>
+    <string name="ui_daemon_description">Screen-off control, network mode, and DNS via ADB.</string>
+    <string name="ui_daemon_open_dev_options">Open Developer Options</string>
+    <string name="ui_daemon_copy_adb">Copy ADB Command</string>
+    <string name="ui_daemon_open_radio_menu">Open Radio Info Menu</string>
+    <string name="ui_daemon_adb_copied_toast">ADB daemon start command copied to clipboard.</string>
+    <string name="ui_daemon_required_msg">Start the ADB Daemon backend first to open the hidden radio info menu.</string>
+
+    <!-- Updates Card -->
+    <string name="ui_updates_section_title">UPDATES</string>
+    <string name="ui_guide_version_format">CellWatch v%1$s (%2$d)</string>
+    <string name="ui_updates_install_perm_title">Install unknown apps</string>
+    <string name="ui_updates_allow_action">Allow</string>
+    <string name="ui_updates_check_github">Check GitHub Releases</string>
+    <string name="ui_updates_install_local">Install Local APK</string>
+    <string name="ui_updates_checking_status">Checking GitHub Releases...</string>
+    <string name="ui_github_checking_title">Checking for Updates</string>
+    <string name="ui_github_checking_body">Querying GitHub Releases (4NTx/CellWatch)...</string>
+    <string name="ui_github_up_to_date">Up to date (%1$s).</string>
+    <string name="ui_github_available_title">Update Available</string>
+    <string name="ui_github_download_cta">Download</string>
+    <string name="ui_github_downloading_title">Downloading Update</string>
+    <string name="ui_github_download_error">Failed to download release APK over HTTPS.</string>
+    <string name="ui_github_error_title">Update Check Failed</string>
+    <string name="ui_update_dialog_title">Confirm In-Place Update</string>
+    <string name="ui_update_dialog_install">Install</string>
+    <string name="ui_update_dialog_cancel">Cancel</string>
+    <string name="ui_update_perm_title">Permission Required</string>
+    <string name="ui_update_perm_body">Allow CellWatch to install unknown apps to proceed with the in-place upgrade.</string>
+    <string name="ui_update_perm_action">Open Settings</string>
+
+    <!-- Advanced Tab -->
+    <string name="ui_diag_section_title">DIAGNOSTICS &amp; LOG</string>
+    <string name="ui_btn_export_diagnostic">Export Diagnostics</string>
+    <string name="ui_diagnostic_copied_toast">Diagnostic report copied to clipboard.</string>
+    <string name="ui_btn_show_logs">Show Log</string>
+    <string name="ui_btn_hide_logs">Hide Log</string>
+    <string name="ui_filter_all">All</string>
+    <string name="ui_filter_errors">Errors</string>
+    <string name="ui_filter_recovery">Recovery</string>
+    <string name="ui_btn_copy_logs">Copy</string>
+    <string name="ui_btn_clear_logs">Clear</string>
+    <string name="ui_logs_empty">No log entries recorded yet.</string>
+    <string name="ui_logs_copied_toast">Event log copied to clipboard.</string>
+    <string name="ui_logs_cleared_toast">Event log cleared.</string>
+    <string name="ui_clear_logs_title">Clear Event Log</string>
+    <string name="ui_clear_logs_body">Remove all in-memory and rotated disk log entries?</string>
+    <string name="ui_clear_logs_confirm">Clear</string>
+
+    <string name="ui_auto_section_title">AUTOMATION</string>
+    <string name="ui_switch_auto_dns_title">Auto Private DNS</string>
+    <string name="ui_switch_pocket_title">Screen-off power save (10-15m)</string>
+    <string name="ui_switch_mobility_title">Mobility guard</string>
+
+    <string name="ui_params_section_title">PARAMETERS &amp; MANUAL CONTROLS</string>
+    <string name="ui_btn_show_advanced">Show Parameters</string>
+    <string name="ui_btn_hide_advanced">Hide Parameters</string>
+
+    <string name="ui_manual_controls_label">MANUAL ACTIONS</string>
+    <string name="ui_action_l1">Reset Mobile Data</string>
+    <string name="ui_action_l2">Switch Mode (LTE Only)</string>
+    <string name="ui_action_l2_nr_lte">Switch Mode (5G + LTE)</string>
+    <string name="ui_action_l2_nr_lte_3g">Switch Mode (5G/4G/3G)</string>
+    <string name="ui_action_safe_3g">3G Fallback Test (15s)</string>
+    <string name="ui_action_l3">Cycle Airplane Mode</string>
+    <string name="ui_safe3g_dialog_title">Run 3G Fallback Test</string>
+    <string name="ui_safe3g_dialog_body">Temporarily switches the radio to 3G for 15 seconds and probes connectivity. Rolls back automatically if the probe fails.</string>
+    <string name="ui_safe3g_dialog_confirm">Run Test</string>
+
+    <string name="ui_sliders_label">TIMING &amp; THRESHOLDS</string>
+    <string name="ui_slider_interval_label">Check interval</string>
+    <string name="ui_slider_airplane_label">Airplane cycle wait</string>
+    <string name="ui_slider_cooldown_label">Base cooldown</string>
+    <string name="ui_slider_failures_label">Max retries</string>
+
+    <string name="ui_behavior_label">BEHAVIOR</string>
+    <string name="ui_switch_enable_l2_title">Enable L2 mode switch</string>
+    <string name="ui_switch_safe_3g_title">Safe 3G fallback</string>
+    <string name="ui_switch_skip_vpn_title">Skip on VPN</string>
+    <string name="ui_switch_auto_boot_title">Start on boot</string>
+
+    <string name="ui_dns_provider_label">PRIVATE DNS PROVIDER</string>
+    <string name="ui_dns_provider_cloudflare">Cloudflare (1dot1dot1dot1.cloudflare-dns.com)</string>
+    <string name="ui_dns_provider_google">Google (dns.google)</string>
+    <string name="ui_dns_apply_now">Apply Now</string>
+    <string name="ui_dns_restore_auto">Restore Auto</string>
+
+    <string name="ui_network_mode_label">PREFERRED MODE</string>
+    <string name="ui_net_lte_only">LTE Only</string>
+    <string name="ui_net_nr_lte">5G + LTE</string>
+    <string name="ui_net_nr_lte_3g">5G / 4G / 3G</string>
+
+    <string name="ui_backend_label">EXECUTION MODE</string>
+    <string name="ui_backend_auto">Auto</string>
+    <string name="ui_backend_daemon">ADB Daemon</string>
+    <string name="ui_backend_accessibility">Accessibility</string>
+</resources>

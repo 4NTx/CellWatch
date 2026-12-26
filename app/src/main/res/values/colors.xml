@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Neutral Technical Graphite Palette (WCAG AA compliant) -->
+    <color name="sg_background">#0D0F12</color>
+    <color name="sg_surface">#15181E</color>
+    <color name="sg_card_elevated">#1C2028</color>
+    <color name="sg_border">#262B35</color>
+
+    <!-- Typography -->
+    <color name="sg_text_primary">#F2F4F7</color>
+    <color name="sg_text_secondary">#98A2B3</color>
+    <color name="sg_text_muted">#7F8A9C</color>
+    <color name="sg_text_on_accent">#0D0F12</color>
+
+    <!-- Semantic State Accents -->
+    <color name="sg_healthy">#22C55E</color>
+    <color name="sg_healthy_container">#11261A</color>
+    <color name="sg_info">#3B82F6</color>
+    <color name="sg_info_container">#132238</color>
+    <color name="sg_warn">#F59E0B</color>
+    <color name="sg_warn_container">#2B2110</color>
+    <color name="sg_error">#EF4444</color>
+    <color name="sg_error_container">#2E1618</color>
+
+    <!-- Adaptive Icon Background -->
+    <color name="ic_launcher_background">#12151B</color>
+</resources>

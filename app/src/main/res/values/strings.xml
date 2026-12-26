@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CellWatch</string>
+    <string name="tile_label">Reset Signal</string>
+
+    <string name="accessibility_service_label">CellWatch - Radio Automation</string>
+    <string name="accessibility_service_description">Allows CellWatch to toggle Mobile Data and Airplane Mode in Quick Settings when cellular connectivity stalls, with no PC or root required.</string>
+
+    <string name="notif_channel_status_name">CellWatch Monitoring</string>
+    <string name="notif_channel_status_description">Persistent notification showing cellular connectivity status and watchdog state.</string>
+    <string name="notif_channel_alert_name">CellWatch Alerts</string>
+    <string name="notif_channel_alert_description">Alerts for outages, automatic recoveries, safe pauses, and unlock requests.</string>
+    <string name="notif_status_title">CellWatch active</string>
+    <string name="notif_status_monitoring">Monitoring cellular data health</string>
+    <string name="notif_action_probe">Probe now</string>
+    <string name="notif_action_pause">Pause</string>
+    <string name="notif_action_resume">Resume</string>
+
+    <string name="nav_dashboard">Home</string>
+    <string name="nav_guide">Setup</string>
+    <string name="nav_settings">Advanced</string>
+</resources>
